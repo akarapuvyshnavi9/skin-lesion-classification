@@ -1,0 +1,14 @@
+{
+    "model": "EfficientNetB0",
+    "image_size": 160,
+    "validation_accuracy": 0.7225848436355591,
+    "test_accuracy": 0.7245104908943176,
+    "validation_loss": 0.7530156373977661,
+    "test_loss": 0.7429800629615784,
+    "validation_macro_f1": 0.5186495038717263,
+    "macro_f1": 0.5248664919352087,
+    "selected_stage": "Fine-tuning",
+    "training_images": 7002,
+    "validation_images": 1532,
+    "testing_images": 1481
+}

@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>DermaVision | Skin Lesion Classification</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <nav class="navbar">
+        <div class="logo">Derma<span>Vision</span></div>
+        <div class="nav-label">Deep Learning Research Project</div>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <span class="eyebrow">ARTIFICIAL INTELLIGENCE · COMPUTER VISION</span>
+
+        <h1>Skin Lesion Classification</h1>
+
+        <p>
+            Explore deep learning-based classification of
+            dermatoscopic images using CNN and EfficientNetB0.
+        </p>
+
+        <div class="notice">
+            Educational research prototype only.
+            Not intended for medical diagnosis.
+        </div>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <span>Custom CNN Accuracy</span>
+            <h2>{{ cnn_accuracy }}%</h2>
+            <small>Held-out test dataset</small>
+        </div>
+
+        <div class="stat-card">
+            <span>EfficientNetB0 Accuracy</span>
+            <h2>{{ efficientnet_accuracy }}%</h2>
+            <small>Held-out test dataset</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Dataset Images</span>
+            <h2>10,015</h2>
+            <small>HAM10000 Dataset</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Classification Categories</span>
+            <h2>7</h2>
+            <small>Skin lesion types</small>
+        </div>
+
+    </section>
+
+    <section class="workspace">
+
+        <div class="panel">
+
+            <h2>Upload Image</h2>
+
+            <p class="muted">
+                Select a dermatoscopic image for classification.
+            </p>
+
+            <form id="predictionForm">
+
+                <label for="imageInput" class="upload-area">
+
+                    <img id="preview" alt="Uploaded image preview"
+                         hidden>
+
+                    <div id="uploadText">
+                        <div class="upload-icon">↑</div>
+                        <h3>Choose an image</h3>
+                        <p>JPG, PNG or WEBP · Maximum 10 MB</p>
+                    </div>
+
+                </label>
+
+                <input type="file"
+                       id="imageInput"
+                       name="image"
+                       accept="image/jpeg,image/png,image/webp"
+                       hidden
+                       required>
+
+                <label class="field-label" for="model">
+                    Select Classification Model
+                </label>
+
+                <select name="model" id="model">
+
+                    <option value="efficientnet">
+                        EfficientNetB0 — Transfer Learning
+                    </option>
+
+                    <option value="cnn">
+                        Custom Convolutional Neural Network
+                    </option>
+
+                </select>
+
+                <button type="submit" id="predictButton">
+                    Classify Image
+                </button>
+
+                <p id="errorMessage" role="alert"></p>
+
+            </form>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Classification Results</h2>
+
+            <p class="muted">
+                Model-generated predictions and probability scores.
+            </p>
+
+            <div id="placeholder" class="placeholder">
+                <h3>No image analyzed yet</h3>
+                <p>Upload an image to view classification results.</p>
+            </div>
+
+            <div id="loading" class="placeholder" hidden>
+                <div class="spinner"></div>
+                <p>Analyzing image...</p>
+            </div>
+
+            <div id="results" hidden>
+
+                <div class="result-card">
+                    <span>Highest-scoring category</span>
+                    <h2 id="prediction"></h2>
+                    <p id="modelName"></p>
+                    <h1 id="confidence"></h1>
+                    <small>Uncalibrated model score</small>
+                </div>
+
+                <h3 class="probability-title">
+                    Classification Probabilities
+                </h3>
+
+                <div id="probabilities"></div>
+
+                <p class="result-warning" id="disclaimer"></p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="panel comparison">
+
+        <h2>Model Comparison</h2>
+
+        <p class="muted">
+            Performance evaluation on the HAM10000 test split.
+        </p>
+
+        <div class="comparison-grid">
+
+            <div class="model-card">
+                <h3>Custom CNN</h3>
+                <div class="accuracy">{{ cnn_accuracy }}%</div>
+                <p>Test Accuracy</p>
+                <progress value="{{ cnn_accuracy }}"
+                          max="100"></progress>
+                <p>Image Size: 128 × 128</p>
+                <p>Training: From Scratch</p>
+            </div>
+
+            <div class="model-card">
+                <h3>EfficientNetB0</h3>
+                <div class="accuracy">
+                    {{ efficientnet_accuracy }}%
+                </div>
+                <p>Test Accuracy</p>
+                <progress value="{{ efficientnet_accuracy }}"
+                          max="100"></progress>
+                <p>Image Size: 160 × 160</p>
+                <p>Training: Transfer Learning</p>
+            </div>
+
+        </div>
+
+    </section>
+
+<section class="panel evaluation">
+
+    <h2>Model Performance Evaluation</h2>
+
+    <p class="muted">
+        Training accuracy, loss and classification performance
+        of both deep learning models.
+    </p>
+
+    <div class="evaluation-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Performance Metric</th>
+                    <th>Custom CNN</th>
+                    <th>EfficientNetB0</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Test Accuracy</td>
+                    <td>{{ cnn_accuracy }}%</td>
+                    <td>{{ efficientnet_accuracy }}%</td>
+                </tr>
+                <tr>
+                    <td>Macro F1-Score</td>
+                    <td>0.42</td>
+                    <td>0.5249</td>
+                </tr>
+                <tr>
+                    <td>Image Size</td>
+                    <td>128 × 128</td>
+                    <td>160 × 160</td>
+                </tr>
+                <tr>
+                    <td>Training Method</td>
+                    <td>From Scratch</td>
+                    <td>Transfer Learning</td>
+                </tr>
+                <tr>
+                    <td>Classification Classes</td>
+                    <td>7</td>
+                    <td>7</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="graph-heading">Custom CNN Model</h3>
+
+    <div class="graph-grid">
+
+        <div class="graph-card">
+            <h4>Training Accuracy</h4>
+            <img src="{{ url_for('static', filename='graphs/accuracy_graph.png') }}"
+                 alt="CNN Accuracy Graph">
+        </div>
+
+        <div class="graph-card">
+            <h4>Training Loss</h4>
+            <img src="{{ url_for('static', filename='graphs/loss_graph.png') }}"
+                 alt="CNN Loss Graph">
+        </div>
+
+        <div class="graph-card">
+            <h4>Confusion Matrix</h4>
+            <img src="{{ url_for('static', filename='graphs/confusion_matrix.png') }}"
+                 alt="CNN Confusion Matrix">
+        </div>
+
+    </div>
+
+    <h3 class="graph-heading">EfficientNetB0 Model</h3>
+
+    <div class="graph-grid">
+
+        <div class="graph-card">
+            <h4>Training Accuracy</h4>
+            <img src="{{ url_for('static', filename='graphs/efficientnet_accuracy.png') }}"
+                 alt="EfficientNet Accuracy Graph">
+        </div>
+
+        <div class="graph-card">
+            <h4>Training Loss</h4>
+            <img src="{{ url_for('static', filename='graphs/efficientnet_loss.png') }}"
+                 alt="EfficientNet Loss Graph">
+        </div>
+
+        <div class="graph-card">
+            <h4>Confusion Matrix</h4>
+            <img src="{{ url_for('static', filename='graphs/efficientnet_confusion_matrix.png') }}"
+                 alt="EfficientNet Confusion Matrix">
+        </div>
+
+    </div>
+
+    <div class="evaluation-summary">
+        <h3>Performance Summary</h3>
+        <p>
+            EfficientNetB0 achieved a 5 percentage point
+            improvement in test accuracy compared to the
+            custom CNN model. Transfer learning also improved
+            the macro F1-score across the seven categories.
+        </p>
+        <p>
+            These results are for educational research purposes
+            and do not establish clinical reliability.
+        </p>
+    </div>
+
+</section>
+
+
+</main>
+
+<footer>
+    <p>DermaVision — Skin Lesion Classification Models</p>
+    <p>Python · TensorFlow · CNN · Flask</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}">
+</script>
+
+</body>
+</html>

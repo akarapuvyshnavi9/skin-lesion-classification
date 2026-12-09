@@ -1,0 +1,14 @@
+venv/
+.venv/
+dataset/
+__pycache__/
+*.pyc
+*.keras
+*.h5
+*.zip
+.env
+.env.*
+.vscode/
+static/uploads/
+.DS_Store
+Thumbs.db
